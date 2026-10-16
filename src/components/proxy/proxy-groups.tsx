@@ -21,6 +21,7 @@ import {
 } from '@/components/base'
 import { useProfiles } from '@/hooks/use-profiles'
 import { useProxySelection } from '@/hooks/use-proxy-selection'
+import { useRemoveProxyNode } from '@/hooks/use-remove-proxy-node'
 import { useVerge } from '@/hooks/use-verge'
 import { useProxiesData, useSystemData } from '@/providers/app-data-context'
 import delayManager from '@/services/delay'
@@ -401,6 +402,7 @@ function NormalProxyGroups(props: {
     saveScrollPosition,
   } = useProxyRenderState(mode, false, null)
   const emptyList = useEmptyRenderList()
+  const { removeNode } = useRemoveProxyNode()
   const { onDragEnd: onHeaderDragEnd } = useProxyGroupHeaderLayout()
   const { proxyView } = useProxiesData()
   const globalGroupName = proxyView?.global?.name
@@ -509,6 +511,10 @@ function NormalProxyGroups(props: {
     [globalGroupName, select, setHeadState],
   )
 
+  const handleRemoveProxy = useStableCallback((member: ResolvedProxyMember) => {
+    void removeNode(member.ref.name)
+  })
+
   const handleLocation = useStableCallback((groupName: string) => {
     const headerIndex = renderList.findIndex(
       (e) => (e.type === 0 || e.type === 1) && e.group?.name === groupName,
@@ -605,6 +611,7 @@ function NormalProxyGroups(props: {
         onCheckAll={handleCheckAll}
         onHeadState={stickyed ? onStickyHeadState : onHeadState}
         onChangeProxy={handleChangeProxy}
+        onRemove={handleRemoveProxy}
         onGroupToggle={handleGroupToggle}
       />
     ),
@@ -612,6 +619,7 @@ function NormalProxyGroups(props: {
       chains,
       handleChangeProxy,
       handleCheckAll,
+      handleRemoveProxy,
       onHeadState,
       handleLocation,
       handleGroupToggle,
@@ -628,9 +636,16 @@ function NormalProxyGroups(props: {
         onCheckAll={handleCheckAll}
         onHeadState={onHeadState}
         onChangeProxy={handleChangeProxy}
+        onRemove={handleRemoveProxy}
       />
     ),
-    [handleChangeProxy, handleCheckAll, onHeadState, handleLocation],
+    [
+      handleChangeProxy,
+      handleCheckAll,
+      handleRemoveProxy,
+      onHeadState,
+      handleLocation,
+    ],
   )
 
   if (!hasRenderableItems(renderList)) return emptyList

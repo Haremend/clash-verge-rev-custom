@@ -43,6 +43,7 @@ interface RenderProps {
     group: IRenderItem['group'],
     member: ResolvedProxyMember,
   ) => void
+  onRemove?: (member: ResolvedProxyMember) => void
   onGroupToggle?: (group: IRenderItem['group']) => void
 }
 
@@ -262,7 +263,8 @@ const ProxyEmptyRow = () => {
 }
 
 export const ProxyRender = memo(function ProxyRender(props: RenderProps) {
-  const { item, onLocation, onCheckAll, onHeadState, onChangeProxy } = props
+  const { item, onLocation, onCheckAll, onHeadState, onChangeProxy, onRemove } =
+    props
   const { type, group, headState, member, memberCol } = item
   const showType = headState?.showType
   const memberColItemsMemo = useMemo(() => {
@@ -276,9 +278,10 @@ export const ProxyRender = memo(function ProxyRender(props: RenderProps) {
         selected={group.now === occurrence.member.ref.name}
         showType={showType}
         onClick={(nextMember) => onChangeProxy(group, nextMember)}
+        onRemove={onRemove}
       />
     ))
-  }, [type, memberCol, item.key, group, showType, onChangeProxy])
+  }, [type, memberCol, item.key, group, showType, onChangeProxy, onRemove])
 
   if (type === 0) return <ProxyGroupHeader {...props} />
 
@@ -305,6 +308,7 @@ export const ProxyRender = memo(function ProxyRender(props: RenderProps) {
         showType={headState?.showType}
         sx={{ py: 0, pl: 2 }}
         onClick={(nextMember) => onChangeProxy(group, nextMember)}
+        onRemove={onRemove}
       />
     )
   }
