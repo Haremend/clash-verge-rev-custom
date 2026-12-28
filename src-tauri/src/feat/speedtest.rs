@@ -54,7 +54,7 @@ pub async fn test_current_group(group_name: String) -> Result<SpeedTestReport, C
 
     let measurement = measure(&test_url, duration, port, username, password).await;
     let restore_result = mihomo.select_node_for_group(SPEED_TEST_GROUP, "DIRECT").await;
-    let measurement = measurement?;
+    let measurement = measurement.map_err(CommandFailure::plain)?;
     restore_result.map_err(CommandFailure::plain)?;
 
     if measurement.bytes < MIN_SPEED_TEST_BYTES {
