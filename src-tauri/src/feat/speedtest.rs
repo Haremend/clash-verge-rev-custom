@@ -1,5 +1,5 @@
-use super::CommandFailure;
 use crate::{
+    cmd::CommandFailure,
     config::Config,
     core::handle::Handle,
     enhance::speed_test::{listener_endpoint, SPEED_TEST_GROUP},
