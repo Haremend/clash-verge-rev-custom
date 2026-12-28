@@ -9,6 +9,7 @@ import {
   SignalWifi0Bar as SignalNone,
   SignalWifi4Bar as SignalStrong,
   SignalWifi1Bar as SignalWeak,
+  SpeedRounded,
   SortByAlphaRounded,
   SortRounded,
 } from '@mui/icons-material'
@@ -18,6 +19,7 @@ import {
   ButtonBase,
   Chip,
   ClickAwayListener,
+  CircularProgress,
   IconButton,
   MenuItem,
   MenuList,
@@ -56,7 +58,9 @@ import {
   useProxiesData,
   useRulesData,
 } from '@/providers/app-data-context'
+import { cmdRunSpeedTest } from '@/services/cmds'
 import delayManager from '@/services/delay'
+import { showNotice } from '@/services/notice-service'
 import {
   findCurrentGroupMember,
   getRecord,
@@ -78,6 +82,13 @@ const AUTO_CHECK_DEFAULT_INTERVAL_MINUTES = 5
 const AUTO_CHECK_INITIAL_DELAY_MS = 100
 const PROXY_MENU_MAX_HEIGHT = 500
 const PROXY_MENU_VIEWPORT_MARGIN = 8
+
+const formatSpeedMbps = (bytesPerSecond: number) => {
+  const megabitsPerSecond = (bytesPerSecond * 8) / 1_000_000
+  if (megabitsPerSecond >= 100) return megabitsPerSecond.toFixed(0)
+  if (megabitsPerSecond >= 10) return megabitsPerSecond.toFixed(1)
+  return megabitsPerSecond.toFixed(2)
+}
 
 const proxyMenuModifiers: PopperProps['modifiers'] = [
   {
@@ -718,6 +729,11 @@ export const CurrentProxyCard = () => {
     const savedSortType = localStorage.getItem(STORAGE_KEY_SORT_TYPE)
     return savedSortType ? (Number(savedSortType) as ProxySortType) : 0
   })
+  const [speedTestRunning, setSpeedTestRunning] = useState(false)
+  const [speedTestResult, setSpeedTestResult] = useState<{
+    groupName: string
+    bytesPerSecond: number
+  } | null>(null)
 
   const [pickedGroupName, setPickedGroupName] = useState('')
   const [openSelect, setOpenSelect] = useState<string | null>(null)
@@ -976,6 +992,27 @@ export const CurrentProxyCard = () => {
     refreshProxy().catch(console.error)
   })
 
+  const handleSpeedTest = useLockFn(async () => {
+    if (!selectedGroupName || isDirectMode) return
+
+    setSpeedTestRunning(true)
+    try {
+      const report = await cmdRunSpeedTest(selectedGroupName)
+      setSpeedTestResult({
+        groupName: selectedGroupName,
+        bytesPerSecond: report.bytesPerSecond,
+      })
+    } catch (error) {
+      console.error('[CurrentProxyCard] 网速测试失败', error)
+      showNotice.error(error)
+    } finally {
+      setSpeedTestRunning(false)
+    }
+  })
+
+  const visibleSpeedTestResult =
+    speedTestResult?.groupName === selectedGroupName ? speedTestResult : null
+
   const entrySummary = ({ ruleCount, isDefault }: RuleEntry) => {
     const count = t('home.components.currentProxy.labels.ruleCount', {
       count: ruleCount,
@@ -1043,6 +1080,24 @@ export const CurrentProxyCard = () => {
                 )}
               >
                 <NetworkCheckRounded />
+              </IconButton>
+            </span>
+          </Tooltip>
+          <Tooltip title={t('home.components.currentProxy.actions.speedTest')}>
+            <span>
+              <IconButton
+                size="small"
+                color="inherit"
+                onClick={handleSpeedTest}
+                disabled={
+                  isDirectMode ||
+                  speedTestRunning ||
+                  !selectedGroupName ||
+                  !currentProxy
+                }
+                aria-label={t('home.components.currentProxy.actions.speedTest')}
+              >
+                <SpeedRounded />
               </IconButton>
             </span>
           </Tooltip>
@@ -1139,12 +1194,41 @@ export const CurrentProxyCard = () => {
             </Box>
 
             {currentProxy && !isDirectMode && (
-              <Chip
-                size="small"
-                label={delayManager.formatDelay(currentDelay)}
-                color={convertDelayColor(currentDelay)}
-                sx={{ flexShrink: 0, ml: 1 }}
-              />
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'flex-end',
+                  flexWrap: 'wrap',
+                  gap: 1,
+                  ml: 1,
+                }}
+              >
+                {speedTestRunning && (
+                  <Chip
+                    size="small"
+                    label={t(
+                      'home.components.currentProxy.status.speedTesting',
+                    )}
+                    icon={<CircularProgress size={14} color="inherit" />}
+                  />
+                )}
+                {visibleSpeedTestResult && !speedTestRunning && (
+                  <Chip
+                    size="small"
+                    color="success"
+                    variant="outlined"
+                    label={`${t('home.components.currentProxy.labels.speed')}: ${formatSpeedMbps(
+                      visibleSpeedTestResult.bytesPerSecond,
+                    )} Mbps`}
+                  />
+                )}
+                <Chip
+                  size="small"
+                  label={delayManager.formatDelay(currentDelay)}
+                  color={convertDelayColor(currentDelay)}
+                />
+              </Box>
             )}
           </Box>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>

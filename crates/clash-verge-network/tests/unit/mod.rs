@@ -129,6 +129,27 @@ async fn get_bytes_rejects_non_success_statuses() {
     assert!(result.is_err());
 }
 
+#[tokio::test]
+#[ignore = "requires a local HTTP listener"]
+async fn measure_download_counts_streamed_bytes_without_buffering() {
+    let (url, server) = response_server(b"abcdefghij".to_vec(), "200 OK");
+    let measurement = NetworkClient::builder()
+        .build()
+        .expect("build client")
+        .measure_download(
+            &url,
+            Duration::from_secs(1),
+            4,
+            Duration::from_secs(1),
+        )
+        .await
+        .expect("download should succeed");
+    server.join().expect("join test server");
+
+    assert!(measurement.bytes >= 4);
+    assert!(!measurement.elapsed.is_zero());
+}
+
 #[test]
 fn legacy_tls_errors_do_not_use_static_root_fallback() {
     let error = anyhow::anyhow!("tls protocol version is unsupported");

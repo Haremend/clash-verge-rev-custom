@@ -91,7 +91,8 @@
     "currentProxy": {
       "title": "Current Node",
       "actions": {
-        "refreshDelay": "Delay check"
+        "refreshDelay": "Delay check",
+        "speedTest": "Speed test"
       },
       "labels": {
         "globalMode": "Global Mode",
@@ -101,7 +102,8 @@
         "ruleTarget": "Rule Target",
         "defaultRoute": "Default",
         "ruleCount": "{{count}} rules",
-        "noActiveNode": "No active proxy node"
+        "noActiveNode": "No active proxy node",
+        "speed": "Speed"
       },
       "status": {
         "testing": "Testing",
@@ -113,7 +115,8 @@
         "latencyGood": "Good latency",
         "latencyExcellent": "Excellent latency",
         "uninitialized": "Not initialized",
-        "noProxyNode": "No proxy node"
+        "noProxyNode": "No proxy node",
+        "speedTesting": "Testing speed"
       }
     },
     "tests": {

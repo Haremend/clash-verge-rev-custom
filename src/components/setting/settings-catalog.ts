@@ -506,6 +506,8 @@ const settingsCatalog: readonly SettingEntry[] = [
     'settings.modals.misc.fields.defaultLatencyTest': 'default latency test',
     'settings.modals.misc.fields.defaultLatencyTimeout':
       'default latency timeout',
+    'settings.modals.misc.fields.speedTestUrl': 'speed test url',
+    'settings.modals.misc.fields.speedTestDuration': 'speed test duration',
   }),
   ...group(basic, {
     'settings.components.verge.basic.fields.hotkeySetting': 'hotkey setting ',

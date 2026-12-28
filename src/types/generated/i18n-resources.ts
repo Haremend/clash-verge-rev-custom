@@ -103,6 +103,7 @@ export interface TranslationResources {
         currentProxy: {
           actions: {
             refreshDelay: string
+            speedTest: string
           }
           labels: {
             defaultRoute: string
@@ -113,6 +114,7 @@ export interface TranslationResources {
             proxy: string
             ruleCount: string
             ruleTarget: string
+            speed: string
           }
           status: {
             error: string
@@ -121,6 +123,7 @@ export interface TranslationResources {
             latencyHigh: string
             latencyMedium: string
             noProxyNode: string
+            speedTesting: string
             testing: string
             timeout: string
             uninitialized: string
@@ -1187,6 +1190,8 @@ export interface TranslationResources {
             defaultLatencyTimeout: string
             enableBuiltinEnhanced: string
             proxyLayoutColumns: string
+            speedTestDuration: string
+            speedTestUrl: string
           }
           options: {
             autoLogClean: {
@@ -1204,6 +1209,7 @@ export interface TranslationResources {
             autoSwitchSelectorGroup: string
             defaultLatencyTest: string
             enableBuiltinEnhanced: string
+            speedTestUrl: string
           }
         }
         networkInterface: {

@@ -44,6 +44,8 @@ const buildInitialValues = (verge?: IVergeConfig | null) => ({
   autoDelayDetectionIntervalMinutes:
     verge?.auto_delay_detection_interval_minutes ?? 5,
   defaultLatencyTest: verge?.default_latency_test || '',
+  speedTestUrl: verge?.speed_test_url || '',
+  speedTestDuration: verge?.speed_test_duration || 5,
   autoLogClean: verge?.auto_log_clean || 0,
   defaultLatencyTimeout: verge?.default_latency_timeout || 10000,
 })
@@ -113,6 +115,8 @@ export const MiscViewer = forwardRef<DialogRef>((props, ref) => {
           values.autoDelayDetectionIntervalMinutes,
         default_latency_test: values.defaultLatencyTest,
         default_latency_timeout: values.defaultLatencyTimeout,
+        speed_test_url: values.speedTestUrl,
+        speed_test_duration: values.speedTestDuration,
         auto_log_clean: values.autoLogClean as any,
       })
       setOpen(false)
@@ -485,6 +489,71 @@ export const MiscViewer = forwardRef<DialogRef>((props, ref) => {
                 endAdornment: (
                   <InputAdornment position="end">
                     {t('shared.units.milliseconds')}
+                  </InputAdornment>
+                ),
+              },
+            }}
+          />
+        </ListItem>
+
+        <ListItem
+          data-setting-target="settings.modals.misc.fields.speedTestUrl"
+          sx={{ padding: '5px 2px' }}
+        >
+          <ListItemText
+            primary={t('settings.modals.misc.fields.speedTestUrl')}
+            sx={{ maxWidth: 'fit-content' }}
+          />
+          <TooltipIcon
+            title={t('settings.modals.misc.tooltips.speedTestUrl')}
+            sx={{ opacity: '0.7' }}
+          />
+          <TextField
+            autoComplete="new-password"
+            size="small"
+            autoCorrect="off"
+            autoCapitalize="off"
+            spellCheck="false"
+            sx={{ width: 250, marginLeft: 'auto' }}
+            value={values.speedTestUrl}
+            placeholder="https://speed.cloudflare.com/__down?bytes=25000000"
+            onChange={(e) =>
+              setValues((v) => ({ ...v, speedTestUrl: e.target.value }))
+            }
+          />
+        </ListItem>
+
+        <ListItem
+          data-setting-target="settings.modals.misc.fields.speedTestDuration"
+          sx={{ padding: '5px 2px' }}
+        >
+          <ListItemText
+            primary={t('settings.modals.misc.fields.speedTestDuration')}
+          />
+          <TextField
+            autoComplete="new-password"
+            size="small"
+            type="number"
+            autoCorrect="off"
+            autoCapitalize="off"
+            spellCheck="false"
+            sx={{ width: 250 }}
+            value={values.speedTestDuration}
+            onChange={(e) =>
+              setValues((v) => ({
+                ...v,
+                speedTestDuration: Math.min(
+                  15,
+                  Math.max(3, parseInt(e.target.value, 10) || 5),
+                ),
+              }))
+            }
+            slotProps={{
+              htmlInput: { min: 3, max: 15 },
+              input: {
+                endAdornment: (
+                  <InputAdornment position="end">
+                    {t('shared.units.seconds')}
                   </InputAdornment>
                 ),
               },

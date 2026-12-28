@@ -338,6 +338,10 @@ export async function cmdTestDelay(url: string) {
   return commands.testDelay(url)
 }
 
+export async function cmdRunSpeedTest(groupName: string) {
+  return commands.runSpeedTest(groupName)
+}
+
 export async function invoke_uwp_tool() {
   return commands.invokeUwpTool().catch((err) => showNotice.error(err, 1500))
 }

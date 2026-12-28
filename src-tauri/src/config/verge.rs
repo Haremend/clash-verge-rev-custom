@@ -118,6 +118,10 @@ pub struct IVerge {
 
     pub default_latency_timeout: Option<i16>,
 
+    pub speed_test_url: Option<String>,
+
+    pub speed_test_duration: Option<u16>,
+
     pub enable_auto_delay_detection: Option<bool>,
 
     pub auto_delay_detection_interval_minutes: Option<u64>,
@@ -393,6 +397,10 @@ impl IVerge {
             auto_switch_selector_group: Some(true),
             auto_check_update: Some(true),
             enable_builtin_enhanced: Some(true),
+            speed_test_url: Some(
+                "https://speed.cloudflare.com/__down?bytes=25000000".into(),
+            ),
+            speed_test_duration: Some(5),
             auto_log_clean: Some(2),
             enable_auto_backup_schedule: Some(false),
             auto_backup_interval_hours: Some(24),
@@ -488,6 +496,8 @@ impl IVerge {
         patch_opt_field!(self, patch, auto_check_update);
         patch_opt_field!(self, patch, default_latency_test);
         patch_opt_field!(self, patch, default_latency_timeout);
+        patch_opt_field!(self, patch, speed_test_url);
+        patch_opt_field!(self, patch, speed_test_duration);
         patch_opt_field!(self, patch, enable_auto_delay_detection);
         patch_opt_field!(self, patch, auto_delay_detection_interval_minutes);
         patch_opt_field!(self, patch, enable_builtin_enhanced);

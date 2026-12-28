@@ -91,7 +91,8 @@
     "currentProxy": {
       "title": "当前节点",
       "actions": {
-        "refreshDelay": "延迟测试"
+        "refreshDelay": "延迟测试",
+        "speedTest": "网速测试"
       },
       "labels": {
         "globalMode": "全局模式",
@@ -101,7 +102,8 @@
         "ruleTarget": "规则入口",
         "defaultRoute": "默认",
         "ruleCount": "{{count}} 条规则",
-        "noActiveNode": "暂无激活的代理节点"
+        "noActiveNode": "暂无激活的代理节点",
+        "speed": "网速"
       },
       "status": {
         "testing": "测试中",
@@ -113,7 +115,8 @@
         "latencyGood": "延迟良好",
         "latencyExcellent": "延迟极佳",
         "uninitialized": "未初始化",
-        "noProxyNode": "无代理节点"
+        "noProxyNode": "无代理节点",
+        "speedTesting": "测速中"
       }
     },
     "tests": {

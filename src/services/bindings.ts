@@ -131,6 +131,8 @@ export const commands = {
   patchVergeConfig: (payload: IVerge_Deserialize) =>
     __TAURI_INVOKE<null>('patch_verge_config', { payload }),
   testDelay: (url: string) => __TAURI_INVOKE<number>('test_delay', { url }),
+  runSpeedTest: (groupName: string) =>
+    __TAURI_INVOKE<SpeedTestReport>('run_speed_test', { groupName }),
   getAppDir: () => __TAURI_INVOKE<string>('get_app_dir'),
   copyIconFile: (path: string, iconInfo: IconInfo) =>
     __TAURI_INVOKE<string>('copy_icon_file', { path, iconInfo }),
@@ -434,6 +436,8 @@ export type IVerge_Deserialize = {
   auto_check_update?: boolean | null
   default_latency_test?: string | null
   default_latency_timeout?: number | null
+  speed_test_url?: string | null
+  speed_test_duration?: number | null
   enable_auto_delay_detection?: boolean | null
   auto_delay_detection_interval_minutes?: number | null
   enable_builtin_enhanced?: boolean | null
@@ -521,6 +525,8 @@ export type IVerge_Serialize = {
   auto_check_update: boolean | null
   default_latency_test: string | null
   default_latency_timeout: number | null
+  speed_test_url: string | null
+  speed_test_duration: number | null
   enable_auto_delay_detection: boolean | null
   auto_delay_detection_interval_minutes: number | null
   enable_builtin_enhanced: boolean | null
@@ -1073,6 +1079,14 @@ export type SidecarFailureSnapshot_Deserialize = {
 export type SidecarFailureSnapshot_Serialize = {
   revision: number
   detail: string | null
+}
+
+export type SpeedTestReport = {
+  groupName: string
+  nodeName: string
+  bytes: number
+  elapsedMs: number
+  bytesPerSecond: number
 }
 
 export type SystemInfo = {

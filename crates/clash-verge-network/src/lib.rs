@@ -4,7 +4,11 @@ use reqwest::{
     Client, Proxy, StatusCode, Url,
     header::{HeaderMap, HeaderValue, USER_AGENT},
 };
-use std::{string::String, sync::Arc, time::Duration};
+use std::{
+    string::String,
+    sync::Arc,
+    time::{Duration, Instant},
+};
 
 const MAX_TEXT_BYTES: usize = 8 * 1024 * 1024;
 
@@ -13,6 +17,12 @@ pub struct HttpResponse {
     status: StatusCode,
     headers: HeaderMap,
     body: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct DownloadMeasurement {
+    pub bytes: u64,
+    pub elapsed: Duration,
 }
 
 impl HttpResponse {
@@ -374,6 +384,67 @@ impl NetworkClient {
             self.get_bytes_with_tls_mode(url, stall_secs, max_bytes, on_chunk, tls_root_mode)
         })
         .await
+    }
+
+    pub async fn measure_download(
+        &self,
+        url: &str,
+        duration: Duration,
+        max_bytes: u64,
+        stall: Duration,
+    ) -> Result<DownloadMeasurement> {
+        self.request_with_static_webpki_fallback(|tls_root_mode| {
+            self.measure_download_with_tls_mode(url, duration, max_bytes, stall, tls_root_mode)
+        })
+        .await
+    }
+
+    async fn measure_download_with_tls_mode(
+        &self,
+        url: &str,
+        duration: Duration,
+        max_bytes: u64,
+        stall: Duration,
+        tls_root_mode: TlsRootMode,
+    ) -> Result<DownloadMeasurement> {
+        let client = self.build_client(tls_root_mode)?;
+        let mut response = tokio::time::timeout(stall, client.get(url).send())
+            .await
+            .with_context(|| format!("no response headers received for {} s", stall.as_secs()))?
+            .map_err(|error| Self::context_reqwest_error(error, "Request failed"))?;
+
+        let status = response.status();
+        if !status.is_success() {
+            anyhow::bail!("request failed with status {status}");
+        }
+
+        let started = Instant::now();
+        let deadline = started + duration;
+        let mut bytes = 0_u64;
+
+        while bytes < max_bytes {
+            let remaining = deadline.saturating_duration_since(Instant::now());
+            if remaining.is_zero() {
+                break;
+            }
+
+            let chunk = tokio::select! {
+                _ = tokio::time::sleep(remaining) => break,
+                chunk = tokio::time::timeout(stall, response.chunk()) => chunk
+                    .with_context(|| format!("no response data received for {} s", stall.as_secs()))?
+                    .map_err(|error| Self::context_reqwest_error(error, "Failed to read response body"))?,
+            };
+
+            let Some(chunk) = chunk else {
+                break;
+            };
+            bytes = bytes.saturating_add(chunk.len() as u64);
+        }
+
+        Ok(DownloadMeasurement {
+            bytes,
+            elapsed: started.elapsed(),
+        })
     }
 }
 

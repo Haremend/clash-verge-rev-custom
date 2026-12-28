@@ -1,5 +1,6 @@
 mod chain;
 pub(crate) mod proxy_chain;
+pub(crate) mod speed_test;
 mod tailscale;
 
 pub(crate) use self::chain::invalidate_chain_item;
@@ -210,6 +211,7 @@ pub async fn render_runtime_config(
     if let Ok(item) = profiles.get_item(profile_uid) {
         proxy_chain::apply(&mut config, item);
     }
+    speed_test::apply(&mut config)?;
     if let Some(network) = settings.tailscale {
         tailscale::apply(&mut config, &network, prepend_end)?;
     }
