@@ -1,6 +1,6 @@
 {
   "name": "clash-verge",
-  "version": "2.6.1-custom.2",
+  "version": "2.6.1-custom.3",
   "license": "GPL-3.0-only",
   "scripts": {
     "prepare": "node .githooks/setup.mjs",
