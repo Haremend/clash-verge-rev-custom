@@ -50,7 +50,34 @@ development.
 git switch -c feat/remove-proxy-node dev
 ```
 
-Keep one feature in one branch. When it is complete:
+Keep one feature in one branch. During CI validation, it is fine to add commits
+such as:
+
+```text
+feat(proxy): add the initial implementation
+fix(proxy): resolve a compile error found by CI
+fix(proxy): resolve a test failure found by CI
+```
+
+When the branch is ready to join `dev`, squash the feature work into one commit
+before merging. Do this through the remote GitHub Actions build as well when the
+feature affects CI-triggered packages:
+
+```bash
+git switch feat/remove-proxy-node
+git reset --soft dev
+git commit -m "feat(proxy): add the feature"
+```
+
+If the branch has already been pushed remotely and a build still needs to run,
+force-push it with lease:
+
+```bash
+git push --force-with-lease origin feat/remove-proxy-node
+```
+
+Run or re-run the required CI checks after squashing. Once the squashed branch
+passes, merge it into `dev`:
 
 ```bash
 git switch dev
